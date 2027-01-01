@@ -1,6 +1,6 @@
-# 3D Explainer: AI agent skill for cel-shaded 3D explainer videos
+# AI 3D Explainer Video Generator: a free Claude Code skill
 
-Turn a question into a **vertical 3D explainer reel** with an AI coding agent. This free, open-source skill works with **Claude Code, Google Antigravity, OpenCode** and other agents that read `SKILL.md`. Everything is drawn by code with three.js and rendered on your own computer. There are no 3D files to download.
+Turn a question into a **3D explainer video** with an AI agent: script, English voiceover, 3D animation, captions, music and final edit. This free, open-source AI video generator makes vertical reels and shorts, and works with **Claude Code, Google Antigravity, OpenCode** and other agents that read `SKILL.md`. Everything is drawn by code with three.js and rendered on your own computer. There are no 3D files to download.
 
 [![Cel-shaded 3D explainer reel made by an AI agent: a stopwatch, a storm of number tiles, and a boy growing old at his desk](docs/demo.gif)](docs/demo.mp4)
 
@@ -26,18 +26,20 @@ You need [Node 20+](https://nodejs.org), [ffmpeg](https://ffmpeg.org/download.ht
 **Claude Code**
 
 ```bash
-git clone https://github.com/Musawer-Najmi/3d-explainer.git ~/.claude/skills/3d-explainer
+git clone https://github.com/Musawer-Najmi/ai-3d-explainer-video-generator.git ~/.claude/skills/3d-explainer
 ```
 
 **Antigravity or OpenCode** (run this in your project folder)
 
 ```bash
-git clone https://github.com/Musawer-Najmi/3d-explainer.git .agents/skills/3d-explainer
+git clone https://github.com/Musawer-Najmi/ai-3d-explainer-video-generator.git .agents/skills/3d-explainer
 ```
 
 Then ask your agent:
 
 > Use the 3d-explainer skill to make a reel about how deep the ocean really is.
+
+In Claude Code you can also type `/3d-explainer` and your topic.
 
 ## Try it without an agent
 
@@ -50,6 +52,14 @@ node render.mjs TEMPLATE --audio audio.wav --out demo.mp4
 Live preview: `node render.mjs --serve`, then open `http://localhost:5190/?ep=TEMPLATE`.
 
 For a voiceover, run `pip install edge-tts`, then `python audio/voice.py script.txt --out vo`. This sends your script to Microsoft's online voice service. To keep it private, record your own voice and pass `--audio my_voice.wav`.
+
+## Questions
+
+**Is it a text-to-video model?** No. Your AI agent writes the scene as code and your computer renders it. There are no video credits to buy, and you can change any frame.
+
+**What can I use it for?** Explainer videos, educational and science shorts, faceless videos, "how big" and "how fast" comparisons, and motion graphics.
+
+**Why is my video silent in VS Code or Antigravity?** The editor's built-in player cannot play AAC audio. Open the file in a normal video player.
 
 ## What's inside
 

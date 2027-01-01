@@ -125,6 +125,7 @@ Every number needs a picture that shows its size. Check every fact before you wr
 5. Render stills at every beat, look at them, and fix them: `node render.mjs <name> --stills 0.5,2,4.1 --out stills`.
 6. Write `cues.json`, then `node audio/make_audio.mjs --cues cues.json --dur <s> --vo vo.mp3 --music track.mp3 --out audio.wav`. Without a track, replace `--music track.mp3` with `--bed phonk` or `--bed pad` (`--bpm` sets the speed). Effects: `whoosh impact pop tick ding riser swarm poof tapestop`. Example: `audio/cues.example.json`.
 7. Draft: `node render.mjs <name> --scale .5 --samples 4 --out draft.mp4`. Final: `node render.mjs <name> --audio audio.wav --out final.mp4`.
+   The editor preview in VS Code and Antigravity plays no AAC sound. Tell the user to open the file in a normal video player, or make a preview copy: `ffmpeg -i final.mp4 -c:v copy -c:a libmp3lame preview.mp4`.
 8. Run the critique in `template/CRITIQUE.md` with a fresh agent that has not seen your work (`agents/3d-explainer-critic.md`). Fix and repeat until it passes.
 
 ### Agents
