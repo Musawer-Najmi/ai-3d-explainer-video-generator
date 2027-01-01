@@ -1,0 +1,18 @@
+# The reference reel belongs to its creator: video, frames, transcript and scene rebuilds stay local
+/ref/reference.mp4
+/ref/stills/
+/ref/every-frame/
+/ref/data/words.json
+/template/episodes/ref_*.js
+# Outputs
+/template/test/
+/template/stills/
+*.wav
+*.mp3
+/template/*.mp4
+vo.words.json
+node_modules/
+__pycache__/
+.env
+.DS_Store
+Thumbs.db

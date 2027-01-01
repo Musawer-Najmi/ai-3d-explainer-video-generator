@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf8><title>Reel preview</title>
+<style>@font-face{font-family:Cap;src:url(fonts/caption.ttf);font-weight:100 900}body{margin:0;background:#15181f;color:#dde;font:14px system-ui;display:flex;gap:16px;align-items:start}canvas{height:96vh}</style>
+<canvas id=c></canvas><div><p><button id=p>play</button> <input id=s type=range min=0 step=0.001 style="width:420px"> <span id=i></span></p><p>arrow keys step one frame</p></div>
+<script type=importmap>{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type=module>
+import {Engine} from './lib/engine.js';
+const q=new URLSearchParams(location.search), log=(m)=>q.has('job')&&fetch('/log',{method:'POST',body:String(m)});
+addEventListener('error',e=>log('ERROR '+e.message+' '+e.filename+':'+e.lineno)); addEventListener('unhandledrejection',e=>log('ERROR '+(e.reason?.stack||e.reason)));
+const ce=console.error; console.error=(...a)=>{log('ERROR '+a.join(' ').slice(0,3000));ce(...a)};
+await document.fonts.load('700 60px Cap').catch(()=>{});
+const k=+(q.get('scale')||1), E=new Engine(c,Math.round(540*k)*2,Math.round(960*k)*2), ep=(await import(`./episodes/${q.get('ep')||'TEMPLATE'}.js`)).default;
+const opt={samples:+(q.get('samples')||0),captions:q.get('captions')!=='0'};
+if(q.has('job')){ const J=await (await fetch('/job')).json(); let inflight=[];
+  for(let n=0;n<J.times.length;n++){ E.render(ep,J.times[n],opt); const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.96)); inflight.push(fetch('/frame?n='+n,{method:'POST',body:b})); if(inflight.length>4) await inflight.shift(); }
+  await Promise.all(inflight); await fetch('/done',{method:'POST'});
+}else{ s.max=ep.duration; let t=+(q.get('t')||0),play=0; const d=()=>{const a=performance.now();const n=E.render(ep,t,{...opt,samples:opt.samples||(play?2:0)});s.value=t;i.textContent=`${t.toFixed(3)}s  frame ${Math.round(t*60)}  ${n} samples  ${(performance.now()-a).toFixed(0)}ms`}; d();
+  s.oninput=()=>{t=+s.value;d()}; p.onclick=()=>{play=!play;let l=performance.now();const f=n=>{if(!play)return d();t=(t+(n-l)/1e3)%ep.duration;l=n;d();requestAnimationFrame(f)};requestAnimationFrame(f)};
+  onkeydown=e=>{if(e.key=='ArrowRight')t+=1/60;else if(e.key=='ArrowLeft')t-=1/60;else return;e.preventDefault();d()}; }
+</script>
