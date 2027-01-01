@@ -8,16 +8,17 @@ Turn a question into a **3D explainer video** with an AI agent: script, English 
 
 ## What it makes
 
-1080x1920, 60 fps reels for Instagram, TikTok and YouTube Shorts that answer questions such as "how long would it take to count to a billion?"
+1080x1920, 60 fps (or 30 fps) reels for Instagram, TikTok and YouTube Shorts that answer questions such as "how long would it take to count to a billion?"
 
 ![Six frames: stopwatch close-up, number storm, boy at a desk, city growing behind him, old man in the snow, the answer](docs/sheet.jpg)
 
 - **Cel-shaded look:** two-tone shading, ink outlines, hatched shadows and painted textures
 - **One flying camera** with fast moves, long settles and landing shakes, using timing measured frame by frame from a viral reel
-- **Word-by-word captions** with a boxed keyword
+- **Word-by-word captions** with a boxed keyword, or fixed two-line captions that stay clear of the app buttons
+- **Story videos too:** give it a script with scenes, characters and voice lines, and [STORY.md](STORY.md) shows how to split the work between agents
 - **Ready-made kit:** 10 characters, 7 sets, 19 props and a library of effects
 - **Sound:** built-in music beds, sound effects and tape-stops, mixed to -14 LUFS, plus an English voiceover with word timings
-- **Four agent briefs:** analyst, builder, critic and tester
+- **Five agent briefs:** analyst, builder, critic, checker and tester
 
 ## Install
 
@@ -66,7 +67,8 @@ For a voiceover, run `pip install edge-tts`, then `python audio/voice.py script.
 | Path | What it is |
 |---|---|
 | [SKILL.md](SKILL.md) | The full guide: style, camera, animation, captions, script and sound |
-| [agents/](agents) | Briefs for the four helper agents |
+| [STORY.md](STORY.md) | Videos with several scenes and characters: order of work, commands, common mistakes |
+| [agents/](agents) | Briefs for the five helper agents |
 | [ref/](ref) | Shot notes, sound analysis and per-frame camera data |
 | [template/](template) | The renderer, the kit, the starter episode, the planning sheet and the critique sheet |
 

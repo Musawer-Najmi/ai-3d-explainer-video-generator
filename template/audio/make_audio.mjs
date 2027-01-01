@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Built-in bed: --bed phonk (default, hard edit beat) or --bed pad (what the reference reel measures as), or your own --music. + optional --vo with ducking + synthesised SFX cues -> mastered WAV.
-// node make_audio.mjs --cues cues.json --dur 79.8 [--bpm 130] [--music x.mp3] [--vo vo.wav] --out audio.wav
+// node make_audio.mjs --cues cues.json --dur 79.8 [--bpm 130] [--music x.mp3] [--vo vo.wav] [--under 18 = quieter music, default 12] --out audio.wav
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -10,15 +10,16 @@ import { parseArgs } from 'node:util';
 const SR = 48000, TAU = Math.PI * 2;
 const TARGET_LUFS = -14, MAX_TP = -1;
 const VO_LUFS = -16;
-const BED_UNDER_VO = 12; // dB in pauses; the sidechain takes it further down while the voice speaks
 
 const die = (m) => { console.error('error: ' + m); process.exit(1); };
 const { values: a } = parseArgs({ options: Object.fromEntries(
-  ['cues', 'dur', 'bpm', 'bed', 'music', 'vo', 'out'].map((k) => [k, { type: 'string' }])) });
+  ['cues', 'dur', 'bpm', 'bed', 'music', 'vo', 'under', 'out'].map((k) => [k, { type: 'string' }])) });
 const DUR = Number(a.dur), BPM = Number(a.bpm ?? 130);
+const BED_UNDER_VO = Number(a.under ?? 12); // dB in pauses; the sidechain takes it further down while the voice speaks
 if (!a.cues || !a.out) die('--cues, --dur and --out are required');
 if (!(DUR >= 1 && DUR <= 1800)) die('--dur must be 1 to 1800 seconds');
 if (!['phonk', 'pad'].includes(a.bed ?? 'phonk')) die('--bed must be phonk or pad');
+if (!(BED_UNDER_VO >= 0 && BED_UNDER_VO <= 40)) die('--under must be 0 to 40 (dB)');
 if (!(BPM >= 60 && BPM <= 220)) die('--bpm must be 60 to 220');
 for (const k of ['cues', 'music', 'vo']) {
   if (a[k] && !existsSync(a[k])) die(`--${k} file not found: ${a[k]}`);

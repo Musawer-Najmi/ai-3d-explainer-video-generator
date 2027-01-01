@@ -2,9 +2,15 @@
 // Spoken words go thin and dim. Keywords sit in a dark "selected text box" with two round handles and keep it.
 import { clamp, ease } from './anim.js';
 export const CAP = { y: 326, size: 72, gap: 17, padX: 15, boxH: 88, box: 'rgba(28,34,62,.82)', line: '#3f7ff0', ink: '#14162c', past: 'rgba(204,207,222,.84)', inDur: 5 / 60, outDur: 4 / 60 };
+/** Block caption: the whole text at once, one or two lines, exactly as written: {in, out, lines: ['By morning,', 'they may be gone']}. Inside the area that app buttons leave free (y 300-510; keep a line under about 16 characters). */
+const BLOCK = { top: 300, size: 84, lead: 100 };
+function block(c, g, t) {
+  c.font = `700 ${BLOCK.size}px Cap, "Google Sans", Figtree, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.lineJoin = 'round'; c.globalAlpha = Math.min(g.in === 0 ? 1 : clamp((t - g.in) / .12), clamp((g.out - t) / .08)); c.strokeStyle = CAP.ink; c.lineWidth = 18; c.fillStyle = '#fff';
+  g.lines.forEach((s, i) => { const y = BLOCK.top + 80 + i * BLOCK.lead; c.strokeText(s, 540, y); c.fillText(s, 540, y); }); c.textAlign = 'start'; c.globalAlpha = 1;
+}
 const font = w => `${w} ${CAP.size}px Cap, "Google Sans", Figtree, sans-serif`;
 export function drawCaptions(c, groups, t) {
-  const g = groups.find(g => t >= g.in && t < g.out); if (!g) return;
+  const g = groups.find(g => t >= g.in && t < g.out); if (!g) return; if (g.lines) return block(c, g, t);
   const vis = g.words.filter(w => t >= w.t); if (!vis.length) return;
   const last = vis[vis.length - 1], L = []; let run = null;
   for (const w of vis) { // neighbouring keywords with the same key id share one box

@@ -1,6 +1,6 @@
 ---
 name: 3d-explainer
-description: 3D Explainer. Makes vertical 60 fps explainer reels and shorts in English, in the style of simplified_3d - cel-shaded 3D with ink outlines, hatched shadows and painted texture, one flying camera, a fast English voiceover, word-by-word captions with a boxed keyword, music with tape-stops. All code (three.js), no asset downloads. Use when the user asks for a simplified_3d, cartoon 3D, cel-shaded or "how fast/how big is X" explainer reel.
+description: 3D Explainer. Makes vertical 60 fps explainer reels and shorts in English, in the style of simplified_3d - cel-shaded 3D with ink outlines, hatched shadows and painted texture, one flying camera, a fast English voiceover, word-by-word captions with a boxed keyword, music with tape-stops. All code (three.js), no asset downloads. Use when the user asks for a simplified_3d, cartoon 3D, cel-shaded or "how fast/how big is X" explainer reel, or a 3D story video from a brief with scenes, characters, voice lines and captions.
 ---
 
 # 3D Explainer
@@ -26,6 +26,7 @@ You are making a new video that could sit on the same channel. Copy the style ex
 | Music, effects, loudness | `ref/audio.md` |
 | Episode planning sheet | `template/BRIEF.md` |
 | Final quality gate | `template/CRITIQUE.md` |
+| **A script with scenes and characters** instead of a question (story, ad, several agents) | `STORY.md`: read it before you plan |
 
 ## What the style is
 
@@ -92,6 +93,7 @@ Done by `lib/captions.js`; you supply words and times. One line, centred, 17 % d
 - The current word is bold white. Spoken words turn thin and lavender.
 - At most one box per line, on the number or the noun being shown. Mark it with stars: `'in just *one second*'`. Handles open 6 frames after the word and the box is solid at 12.
 - Captions stay on screen almost all the time: 0-6 frames between lines.
+- If the user gives fixed captions, use a block caption: `{ in: 0, out: 4, lines: ['By morning,', 'they may be gone'] }`. One or two lines, whole text at once, clear of the app buttons.
 
 ## Script
 
@@ -114,7 +116,7 @@ Every number needs a picture that shows its size. Check every fact before you wr
 - **Music:** every video has a song running under the voice. Pass the user's own licensed track with `--music`. Built-in beds: `--bed phonk` is a hard edit beat, which is the "aura edit" sound the user asked for; `--bed pad` is a soft drumless loop, which is what this particular reference measures as. Ask the user if unsure; default to phonk.
 - **Tape-stop** the music on a question or a change of topic, leave 0.6-1.7 s without it, and restart it on the answer: `{"t":26.6,"sfx":"tapestop","len":1}`. Use 3-5 per video.
 - **Effects:** about one per second. Whoosh within 3 frames of a whip, pop on each object, impact every 3-5 s.
-- Voice starts on frame 0. Music sits 15-18 dB under it while it speaks and about 12 dB under in pauses; `make_audio.mjs` does this. Master -14 LUFS.
+- Voice starts on frame 0. Music sits 15-18 dB under it while it speaks and about 12 dB under in pauses; `make_audio.mjs` does this. For a calm voice with very quiet music add `--under 18`. Master -14 LUFS.
 
 ## Making a video
 
@@ -124,13 +126,14 @@ Every number needs a picture that shows its size. Check every fact before you wr
 4. Preview with `node render.mjs --serve` and open `http://localhost:5190/?ep=<name>`. Arrow keys step one frame.
 5. Render stills at every beat, look at them, and fix them: `node render.mjs <name> --stills 0.5,2,4.1 --out stills`.
 6. Write `cues.json`, then `node audio/make_audio.mjs --cues cues.json --dur <s> --vo vo.mp3 --music track.mp3 --out audio.wav`. Without a track, replace `--music track.mp3` with `--bed phonk` or `--bed pad` (`--bpm` sets the speed). Effects: `whoosh impact pop tick ding riser swarm poof tapestop`. Example: `audio/cues.example.json`.
-7. Draft: `node render.mjs <name> --scale .5 --samples 4 --out draft.mp4`. Final: `node render.mjs <name> --audio audio.wav --out final.mp4`.
+7. Draft: `node render.mjs <name> --scale .5 --samples 4 --out draft.mp4`. Final: `node render.mjs <name> --audio audio.wav --out final.mp4`. Add `--fps 30` if the user wants 30 fps.
+   Then run `node flicker.mjs final.mp4` and look at the worst spots: two surfaces in exactly the same plane flicker, and moving one by 5-10 mm cures it.
    The editor preview in VS Code and Antigravity plays no AAC sound. Tell the user to open the file in a normal video player, or make a preview copy: `ffmpeg -i final.mp4 -c:v copy -c:a libmp3lame preview.mp4`.
 8. Run the critique in `template/CRITIQUE.md` with a fresh agent that has not seen your work (`agents/3d-explainer-critic.md`). Fix and repeat until it passes.
 
 ### Agents
 
-Four briefs are in `agents/`. Give one to each helper agent: **analyst** (studies a reference), **builder** (makes one scene, prop or character), **critic** (scores a draft), **tester** (checks this skill after you change it). Builders can work at the same time if each one has its own files.
+Five briefs are in `agents/`. Give one to each helper agent: **analyst** (studies a reference), **builder** (makes one scene, prop or character), **critic** (scores a draft against the style), **checker** (compares the finished video with the user's brief), **tester** (checks this skill after you change it). Builders can work at the same time if each one has its own files.
 
 ### Episode shape
 
@@ -190,5 +193,6 @@ For a subject with no ready prop (a heart, a rocket, a bank), build it from 5-20
 - [ ] No frame where the camera is completely still
 - [ ] Every number in the script has a picture of its size
 - [ ] The last frame leads into the first, so it loops
-- [ ] 1080x1920, 60 fps, -14 LUFS, voice on frame 0
+- [ ] `flicker.mjs` shows no spots on things that stand still
+- [ ] 1080x1920, 60 fps (30 if the user asked for it), -14 LUFS, voice on frame 0
 - [ ] The user has the right to use the music track
